@@ -216,6 +216,26 @@ def main():
     if tt_rel_n64 > 1e-3:
         raise ValueError(f"N=64 Nyquist TT diff exceeds bound: {tt_rel_n64}")
 
+    # 4b. Cross-check auxiliary N=48/N=64 gw_eff_ratio and N=48 ratios reported in proof.md
+    d48 = aux["diff_3d_n48"]
+    for name, entry in list(d48.items()) + [("n64_fixed", n64_f), ("n64_orig", n64_o)]:
+        recomp = entry["gw_sums"]["FULL"] / (entry["intK2_over_Rstar"] * entry["Rstar"] ** 2)
+        if abs(recomp - entry["gw_eff_ratio"]) > 1e-9 * max(1.0, abs(entry["gw_eff_ratio"])):
+            raise ValueError(f"Auxiliary gw_eff_ratio mismatch for {name}: {recomp} vs {entry['gw_eff_ratio']}")
+
+    def b9_sum(entry):
+        return sum(entry["gw_FULL_bins"][9:])
+
+    n48_bag_v45_eff = d48["ctrl_v45_bag_a08"]["gw_eff_ratio"]
+    n48_c20_v45_eff = d48["nyq_fix_1_gwe2_dt025"]["gw_eff_ratio"]
+    n64_c20_v45_eff = n64_f["gw_eff_ratio"]
+    n192_c20_v45_eff = metrics[0]["gw_eff_ratio"]
+    n48_v45_fixed_full = d48["nyq_fix_1_gwe2_dt025"]["gw_sums"]["FULL"] / d48["ctrl_v45_bag_a08"]["gw_sums"]["FULL"]
+    n48_v75_fixed_full = d48["ctrl_v75_c20_a08"]["gw_sums"]["FULL"] / d48["ctrl_v75_bag_a08"]["gw_sums"]["FULL"]
+    n48_v45_fixed_b9p = b9_sum(d48["nyq_fix_1_gwe2_dt025"]) / b9_sum(d48["ctrl_v45_bag_a08"])
+    n48_v75_fixed_b9p = b9_sum(d48["ctrl_v75_c20_a08"]) / b9_sum(d48["ctrl_v75_bag_a08"])
+    n48_v45_atb_full = d48["ctrl_v45_c20_a048"]["gw_sums"]["FULL"] / d48["ctrl_v45_bag_a08"]["gw_sums"]["FULL"]
+
     # 5. Verify 7 real-observable fail-closed tamper tests
     tamper_tests = []
 
@@ -291,6 +311,19 @@ def main():
         f"uv_b9_plus_divergence={uv_div:.6f} "
         f"espinosa2010_max_rel_err={max_esp_err:.6f} "
         f"n64_nyquist_TT_rel={tt_rel_n64:.6e}"
+    )
+    print(
+        f"aux_gw_eff_v45: n48_bag={n48_bag_v45_eff:.6f} "
+        f"n48_c20={n48_c20_v45_eff:.6f} "
+        f"n64_c20={n64_c20_v45_eff:.6f} "
+        f"n192_c20={n192_c20_v45_eff:.6f}"
+    )
+    print(
+        f"aux_n48_ratios_c20_vs_bag: v45_fixed_FULL={n48_v45_fixed_full:.6f} "
+        f"v75_fixed_FULL={n48_v75_fixed_full:.6f} "
+        f"v45_fixed_b9p={n48_v45_fixed_b9p:.6f} "
+        f"v75_fixed_b9p={n48_v75_fixed_b9p:.6f} "
+        f"v45_matched_atb_FULL={n48_v45_atb_full:.6f}"
     )
     print(f"tamper_tests_rejected={len(tamper_tests)}/7: {','.join(tamper_tests)}")
 

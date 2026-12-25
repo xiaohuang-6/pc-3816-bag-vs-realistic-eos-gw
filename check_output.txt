@@ -3,4 +3,6 @@ data_files=13 shards=8 all_final=true non_finite=0
 max_dE_over_E0=1.852e-12 max_abs_Sx=6.197e-17 max_parseval=3.338e-06 max_fTv_err=3.532e-09 max_fTq_err=4.489e-09
 alpha_tb_range=[0.080000,0.133333] gw_eff_vw045=[0.104858,0.107477] gw_eff_vw075=[0.082765,0.120142]
 uv_b9_plus_divergence=28.430537 espinosa2010_max_rel_err=0.018847 n64_nyquist_TT_rel=2.590040e-04
+aux_gw_eff_v45: n48_bag=0.158136 n48_c20=0.217095 n64_c20=0.176011 n192_c20=0.105601
+aux_n48_ratios_c20_vs_bag: v45_fixed_FULL=2.220603 v75_fixed_FULL=0.970166 v45_fixed_b9p=3.943108 v75_fixed_b9p=0.166937 v45_matched_atb_FULL=0.370152
 tamper_tests_rejected=7/7: T1_energy_drift,T2_momentum_drift,T3_fv_non_monotone,T4_parseval_exceed_K,T5_snapshot_fTv_mismatch,T6_gw_cauchy_schwarz,T7_summary_uv_mismatch
